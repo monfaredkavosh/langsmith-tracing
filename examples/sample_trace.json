@@ -1,0 +1,385 @@
+{
+  "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+  "project": "kavosh-clinical-ai",
+  "start_time": "2025-01-20T14:32:15.123Z",
+  "end_time": "2025-01-20T14:32:18.456Z",
+  "total_duration_ms": 3333.0,
+  "total_tokens": 1245,
+  "total_cost_usd": 0.0156,
+  "tags": ["production", "clinical-note", "v2.1"],
+  "metadata": {
+    "user_id": "clinician_042",
+    "session_id": "sess_abc123",
+    "note_id": "note_20250120_001",
+    "pipeline_version": "v2.1",
+    "environment": "production"
+  },
+  "root_run": {
+    "run_id": "r-001-root",
+    "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+    "parent_run_id": null,
+    "name": "clinical_note_pipeline",
+    "run_type": "chain",
+    "inputs": {
+      "note": "CC: Chest pain evaluation. 58M presents with intermittent substernal chest pain x 3 days, worse with exertion, relieved by rest. PMH: HTN, hyperlipidemia, former smoker (quit 5 years ago). Medications: amlodipine 5mg daily, atorvastatin 40mg daily. Vitals: BP 142/88, HR 78, RR 16, SpO2 98%, Temp 98.4F. Physical exam: Regular rate and rhythm, no murmurs. Lungs clear bilaterally. No peripheral edema. ECG: Normal sinus rhythm, no ST changes. Troponin: <0.01 (normal). Assessment: Atypical chest pain, likely musculoskeletal vs. stable angina. Plan: Stress test ordered, continue current medications, return to ED if pain worsens or becomes constant. Follow-up with cardiology in 1 week.",
+      "config": {
+        "model": "gpt-4o",
+        "pipeline_version": "v2.1"
+      }
+    },
+    "outputs": {
+      "classification": {
+        "category": "Routine",
+        "confidence": 0.84,
+        "reasoning": "Patient presents with intermittent chest pain that is exertional and relieved by rest. Normal ECG and troponin suggest non-acute etiology. Outpatient workup planned."
+      },
+      "entities": {
+        "diagnoses": ["Atypical chest pain", "Essential hypertension", "Hyperlipidemia"],
+        "medications": ["Amlodipine 5mg daily", "Atorvastatin 40mg daily"],
+        "vitals": {
+          "BP": "142/88",
+          "HR": "78",
+          "RR": "16",
+          "SpO2": "98%",
+          "Temp": "98.4F"
+        },
+        "procedures": ["12-lead ECG", "Troponin level", "Stress test (ordered)"],
+        "icd10_codes": ["R07.9", "I10", "E78.5"]
+      },
+      "summary": "58-year-old male with history of HTN and hyperlipidemia presents with 3-day history of exertional substernal chest pain. Workup including ECG and troponin is negative for acute coronary syndrome. Assessment favors atypical chest pain, with outpatient stress test and cardiology follow-up planned."
+    },
+    "error": null,
+    "start_time": "2025-01-20T14:32:15.123Z",
+    "end_time": "2025-01-20T14:32:18.456Z",
+    "duration_ms": 3333.0,
+    "metadata": {
+      "pipeline_version": "v2.1"
+    },
+    "token_usage": null,
+    "children": [
+      {
+        "run_id": "r-002-validate",
+        "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+        "parent_run_id": "r-001-root",
+        "name": "validate_input",
+        "run_type": "chain",
+        "inputs": {
+          "note_length": 723,
+          "word_count": 142
+        },
+        "outputs": {
+          "valid": true,
+          "errors": [],
+          "word_count": 142,
+          "char_count": 723
+        },
+        "error": null,
+        "start_time": "2025-01-20T14:32:15.125Z",
+        "end_time": "2025-01-20T14:32:15.132Z",
+        "duration_ms": 7.0,
+        "metadata": {},
+        "token_usage": null,
+        "children": []
+      },
+      {
+        "run_id": "r-003-classify",
+        "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+        "parent_run_id": "r-001-root",
+        "name": "classify_note",
+        "run_type": "chain",
+        "inputs": {
+          "note": "[truncated for display]"
+        },
+        "outputs": {
+          "category": "Routine",
+          "confidence": 0.84,
+          "reasoning": "Patient presents with intermittent chest pain that is exertional and relieved by rest. Normal ECG and troponin suggest non-acute etiology."
+        },
+        "error": null,
+        "start_time": "2025-01-20T14:32:15.135Z",
+        "end_time": "2025-01-20T14:32:16.380Z",
+        "duration_ms": 1245.0,
+        "metadata": {},
+        "token_usage": null,
+        "children": [
+          {
+            "run_id": "r-004-classify-prompt",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-003-classify",
+            "name": "format_classification_prompt",
+            "run_type": "prompt",
+            "inputs": {
+              "template": "classify_v2",
+              "variables": {
+                "note": "[clinical note text]"
+              }
+            },
+            "outputs": {
+              "formatted_prompt": "You are a clinical documentation specialist. Classify the following clinical note into exactly one category: Emergency, Routine, Follow-up, or Referral. Base your classification on the clinical context and severity, not individual keywords.\n\nNote: [clinical note text]\n\nRespond with JSON: {\"category\": \"...\", \"confidence\": 0.0-1.0, \"reasoning\": \"...\"}"
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:15.136Z",
+            "end_time": "2025-01-20T14:32:15.139Z",
+            "duration_ms": 3.0,
+            "metadata": {
+              "prompt_version": "classify_v2",
+              "prompt_hash": "8a3f2b1c"
+            },
+            "token_usage": null,
+            "children": []
+          },
+          {
+            "run_id": "r-005-classify-llm",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-003-classify",
+            "name": "gpt-4o",
+            "run_type": "llm",
+            "inputs": {
+              "messages": [
+                {
+                  "role": "system",
+                  "content": "You are a clinical documentation specialist."
+                },
+                {
+                  "role": "user",
+                  "content": "Classify the following clinical note..."
+                }
+              ],
+              "model": "gpt-4o",
+              "temperature": 0.0,
+              "max_tokens": 256
+            },
+            "outputs": {
+              "response": "{\"category\": \"Routine\", \"confidence\": 0.84, \"reasoning\": \"Patient presents with intermittent chest pain that is exertional and relieved by rest. Normal ECG and troponin suggest non-acute etiology. Outpatient workup planned.\"}",
+              "finish_reason": "stop"
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:15.142Z",
+            "end_time": "2025-01-20T14:32:16.350Z",
+            "duration_ms": 1208.0,
+            "metadata": {
+              "model": "gpt-4o",
+              "temperature": 0.0,
+              "provider": "openai"
+            },
+            "token_usage": {
+              "input_tokens": 285,
+              "output_tokens": 62,
+              "total_tokens": 347
+            },
+            "children": []
+          },
+          {
+            "run_id": "r-006-classify-parse",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-003-classify",
+            "name": "parse_json_output",
+            "run_type": "parser",
+            "inputs": {
+              "raw_text": "{\"category\": \"Routine\", \"confidence\": 0.84, \"reasoning\": \"...\"}"
+            },
+            "outputs": {
+              "parsed": {
+                "category": "Routine",
+                "confidence": 0.84,
+                "reasoning": "Patient presents with intermittent chest pain..."
+              }
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:16.355Z",
+            "end_time": "2025-01-20T14:32:16.358Z",
+            "duration_ms": 3.0,
+            "metadata": {},
+            "token_usage": null,
+            "children": []
+          }
+        ]
+      },
+      {
+        "run_id": "r-007-extract",
+        "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+        "parent_run_id": "r-001-root",
+        "name": "extract_entities",
+        "run_type": "chain",
+        "inputs": {
+          "note": "[truncated for display]",
+          "classification": "Routine"
+        },
+        "outputs": {
+          "diagnoses": ["Atypical chest pain", "Essential hypertension", "Hyperlipidemia"],
+          "medications": ["Amlodipine 5mg daily", "Atorvastatin 40mg daily"],
+          "vitals": {"BP": "142/88", "HR": "78"},
+          "procedures": ["12-lead ECG", "Troponin level", "Stress test (ordered)"],
+          "icd10_codes": ["R07.9", "I10", "E78.5"]
+        },
+        "error": null,
+        "start_time": "2025-01-20T14:32:16.385Z",
+        "end_time": "2025-01-20T14:32:17.810Z",
+        "duration_ms": 1425.0,
+        "metadata": {},
+        "token_usage": null,
+        "children": [
+          {
+            "run_id": "r-008-extract-prompt",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-007-extract",
+            "name": "format_extraction_prompt",
+            "run_type": "prompt",
+            "inputs": {
+              "template": "extract_entities_v1"
+            },
+            "outputs": {
+              "formatted_prompt": "Extract clinical entities from the following note..."
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:16.387Z",
+            "end_time": "2025-01-20T14:32:16.390Z",
+            "duration_ms": 3.0,
+            "metadata": {},
+            "token_usage": null,
+            "children": []
+          },
+          {
+            "run_id": "r-009-extract-llm",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-007-extract",
+            "name": "gpt-4o",
+            "run_type": "llm",
+            "inputs": {
+              "messages": [
+                {"role": "system", "content": "You are a clinical NER specialist."},
+                {"role": "user", "content": "Extract entities from the following note..."}
+              ],
+              "model": "gpt-4o",
+              "temperature": 0.0,
+              "max_tokens": 512
+            },
+            "outputs": {
+              "response": "{\"diagnoses\": [...], \"medications\": [...], ...}",
+              "finish_reason": "stop"
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:16.393Z",
+            "end_time": "2025-01-20T14:32:17.780Z",
+            "duration_ms": 1387.0,
+            "metadata": {
+              "model": "gpt-4o",
+              "temperature": 0.0
+            },
+            "token_usage": {
+              "input_tokens": 340,
+              "output_tokens": 185,
+              "total_tokens": 525
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "run_id": "r-010-summarize",
+        "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+        "parent_run_id": "r-001-root",
+        "name": "generate_summary",
+        "run_type": "chain",
+        "inputs": {
+          "note": "[truncated]",
+          "classification": "Routine",
+          "entities": {"diagnoses": ["Atypical chest pain", "..."], "medications": ["..."]}
+        },
+        "outputs": {
+          "summary": "58-year-old male with history of HTN and hyperlipidemia presents with 3-day history of exertional substernal chest pain. Workup including ECG and troponin is negative for acute coronary syndrome. Assessment favors atypical chest pain, with outpatient stress test and cardiology follow-up planned."
+        },
+        "error": null,
+        "start_time": "2025-01-20T14:32:17.815Z",
+        "end_time": "2025-01-20T14:32:18.440Z",
+        "duration_ms": 625.0,
+        "metadata": {},
+        "token_usage": null,
+        "children": [
+          {
+            "run_id": "r-011-summarize-prompt",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-010-summarize",
+            "name": "format_summary_prompt",
+            "run_type": "prompt",
+            "inputs": {
+              "template": "summarize_clinical_v2"
+            },
+            "outputs": {
+              "formatted_prompt": "Generate a clinical summary for the following note..."
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:17.817Z",
+            "end_time": "2025-01-20T14:32:17.821Z",
+            "duration_ms": 4.0,
+            "metadata": {},
+            "token_usage": null,
+            "children": []
+          },
+          {
+            "run_id": "r-012-summarize-llm",
+            "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+            "parent_run_id": "r-010-summarize",
+            "name": "gpt-4o",
+            "run_type": "llm",
+            "inputs": {
+              "messages": [
+                {"role": "system", "content": "You are a clinical documentation specialist."},
+                {"role": "user", "content": "Summarize the following clinical note..."}
+              ],
+              "model": "gpt-4o",
+              "temperature": 0.0,
+              "max_tokens": 512
+            },
+            "outputs": {
+              "response": "58-year-old male with history of HTN and hyperlipidemia...",
+              "finish_reason": "stop"
+            },
+            "error": null,
+            "start_time": "2025-01-20T14:32:17.825Z",
+            "end_time": "2025-01-20T14:32:18.420Z",
+            "duration_ms": 595.0,
+            "metadata": {
+              "model": "gpt-4o",
+              "temperature": 0.0
+            },
+            "token_usage": {
+              "input_tokens": 290,
+              "output_tokens": 83,
+              "total_tokens": 373
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "run_id": "r-013-assemble",
+        "trace_id": "a1b2c3d4-5678-9abc-def0-1234567890ab",
+        "parent_run_id": "r-001-root",
+        "name": "assemble_output",
+        "run_type": "chain",
+        "inputs": {
+          "note_id": "note_20250120_001",
+          "classification": {"category": "Routine"},
+          "entities": {"diagnoses": ["Atypical chest pain"]},
+          "summary": "58-year-old male..."
+        },
+        "outputs": {
+          "final_output": {
+            "note_id": "note_20250120_001",
+            "classification": {"category": "Routine", "confidence": 0.84},
+            "entities": {"diagnoses": ["Atypical chest pain", "Essential hypertension", "Hyperlipidemia"]},
+            "summary": "58-year-old male with history of HTN and hyperlipidemia..."
+          }
+        },
+        "error": null,
+        "start_time": "2025-01-20T14:32:18.445Z",
+        "end_time": "2025-01-20T14:32:18.452Z",
+        "duration_ms": 7.0,
+        "metadata": {},
+        "token_usage": null,
+        "children": []
+      }
+    ]
+  }
+}

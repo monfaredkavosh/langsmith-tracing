@@ -1,0 +1,68 @@
+{
+  "analysis_metadata": {
+    "analyzed_at": "2025-01-21T10:00:00Z",
+    "trace_count": 150,
+    "time_range": "2025-01-14 to 2025-01-20",
+    "pipeline_version": "v2.1"
+  },
+  "performance_summary": {
+    "total_traces": 150,
+    "successful_traces": 146,
+    "failed_traces": 4,
+    "success_rate": 0.973,
+    "avg_duration_ms": 3180,
+    "p50_duration_ms": 2950,
+    "p95_duration_ms": 4820,
+    "p99_duration_ms": 6340
+  },
+  "token_usage": {
+    "total_input_tokens": 136500,
+    "total_output_tokens": 49200,
+    "total_tokens": 185700,
+    "avg_input_per_trace": 910,
+    "avg_output_per_trace": 328,
+    "estimated_total_cost_usd": 2.34,
+    "breakdown_by_step": {
+      "classify_note": {"avg_input": 285, "avg_output": 62, "pct_of_total": 27.9},
+      "extract_entities": {"avg_input": 340, "avg_output": 185, "pct_of_total": 42.3},
+      "generate_summary": {"avg_input": 290, "avg_output": 83, "pct_of_total": 30.0}
+    }
+  },
+  "latency_breakdown": {
+    "validate_input": {"avg_ms": 6, "pct_of_total": 0.2},
+    "classify_note": {"avg_ms": 1230, "pct_of_total": 38.7},
+    "extract_entities": {"avg_ms": 1420, "pct_of_total": 44.7},
+    "generate_summary": {"avg_ms": 510, "pct_of_total": 16.0},
+    "assemble_output": {"avg_ms": 8, "pct_of_total": 0.3}
+  },
+  "error_analysis": {
+    "total_errors": 4,
+    "error_types": {
+      "rate_limit_exceeded": {"count": 2, "affected_step": "gpt-4o LLM call", "avg_retry_ms": 3200},
+      "json_parse_error": {"count": 1, "affected_step": "parse_json_output", "note_id": "note_20250117_042"},
+      "context_length_exceeded": {"count": 1, "affected_step": "format_extraction_prompt", "input_tokens": 132450}
+    }
+  },
+  "anomalies_detected": [
+    {
+      "type": "latency_outlier",
+      "trace_id": "trace_20250118_089",
+      "total_duration_ms": 8420,
+      "normal_range_ms": "2000-5000",
+      "root_cause": "Slow LLM response for extract_entities (5200ms vs avg 1420ms)"
+    },
+    {
+      "type": "token_anomaly",
+      "trace_id": "trace_20250116_023",
+      "total_tokens": 4580,
+      "normal_range": "800-1500",
+      "root_cause": "Unusually long clinical note (2100 words) passed to all three LLM steps"
+    }
+  ],
+  "recommendations": [
+    "Add input length cap of 1500 words to prevent token anomalies",
+    "Implement retry with exponential backoff for rate limit errors",
+    "Add JSON repair fallback for parse errors before failing the trace",
+    "Consider running classify and extract in parallel to reduce total latency by ~35%"
+  ]
+}

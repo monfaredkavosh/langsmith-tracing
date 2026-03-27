@@ -1,0 +1,46 @@
+{
+  "test_inputs": [
+    {
+      "input_id": "input_001",
+      "note": "CC: Chest pain evaluation. 58M presents with intermittent substernal chest pain x 3 days, worse with exertion. PMH: HTN, hyperlipidemia. Vitals: BP 142/88, HR 78. ECG: NSR, no ST changes. Troponin: <0.01. Assessment: Atypical chest pain. Plan: Stress test, follow-up cardiology.",
+      "expected_category": "Routine",
+      "task_types": ["classification", "summarization", "extraction"]
+    },
+    {
+      "input_id": "input_002",
+      "note": "CC: Acute SOB. 72F brought by EMS with sudden-onset dyspnea and chest tightness. PMH: CHF, COPD, AFib. Vitals: BP 92/58, HR 118, RR 28, SpO2 88% on RA. CXR: Bilateral pulmonary edema. BNP: 1850. Assessment: Acute decompensated heart failure. Plan: IV furosemide, BiPAP, admit to CCU.",
+      "expected_category": "Emergency",
+      "task_types": ["classification", "summarization", "extraction"]
+    },
+    {
+      "input_id": "input_003",
+      "note": "CC: DM follow-up. 45F returns for routine diabetes management. A1C improved 8.2 to 7.1 on metformin 1000mg BID. BP 128/82. BMI 31. Eyes: No retinopathy. Feet: Normal monofilament. Plan: Continue metformin, recheck A1C in 3 months, reinforce diet and exercise.",
+      "expected_category": "Follow-up",
+      "task_types": ["classification", "summarization", "extraction"]
+    },
+    {
+      "input_id": "input_004",
+      "note": "CC: Referral for persistent headaches. 34M with 6-month history of progressive headaches, worse in morning, associated with visual changes. PCP started amitriptyline without improvement. Neuro exam: Bilateral papilledema noted. Plan: Urgent MRI brain with contrast, ophthalmology referral, return in 1 week.",
+      "expected_category": "Referral",
+      "task_types": ["classification", "summarization", "extraction", "qa_retrieval"]
+    },
+    {
+      "input_id": "input_005",
+      "note": "CC: Post-op day 3, laparoscopic cholecystectomy. 52F recovering well. Tolerating regular diet. Pain controlled with acetaminophen. Incisions clean, dry, intact. Ambulating independently. Afebrile. Plan: Discharge home, follow-up in 2 weeks, activity restrictions x 4 weeks.",
+      "expected_category": "Follow-up",
+      "task_types": ["classification", "summarization"]
+    }
+  ],
+  "qa_questions": [
+    {
+      "input_id": "input_004",
+      "question": "What neurological finding is most concerning in this patient?",
+      "expected_answer_contains": ["papilledema"]
+    },
+    {
+      "input_id": "input_002",
+      "question": "What is the immediate treatment plan for this patient?",
+      "expected_answer_contains": ["furosemide", "BiPAP", "CCU"]
+    }
+  ]
+}
