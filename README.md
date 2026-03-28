@@ -118,6 +118,10 @@ A complete trace from a clinical note processing pipeline showing the full run t
 ```bash
 pip install -r requirements.txt
 
+# Copy the environment template and configure
+cp .env.example .env
+# Edit .env with your API keys (see .env.example for details)
+
 # Run the instrumented chain example
 python examples/instrumented_chain.py
 
